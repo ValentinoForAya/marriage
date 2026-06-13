@@ -1,0 +1,1448 @@
+/* ============================================
+   ROMANTIC EXPERIENCE - STYLE.CSS
+   Colores: Rosa pastel, crema, blanco, dorado
+   ============================================ */
+
+/* ---- FUENTES Y RESET ---- */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&family=Dancing+Script:wght@400;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --pink-light: #fce4ec;
+  --pink-soft: #f8bbd0;
+  --pink-medium: #f48fb1;
+  --pink-deep: #e91e8c;
+  --cream: #fff8f0;
+  --cream-dark: #f5efe6;
+  --white: #ffffff;
+  --gold: #d4af37;
+  --gold-light: #f0d070;
+  --gold-pale: #fdf6dc;
+  --text-dark: #5a3040;
+  --text-medium: #8b5563;
+  --text-light: #c084a0;
+  --shadow-pink: rgba(244, 143, 177, 0.3);
+  --shadow-gold: rgba(212, 175, 55, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: linear-gradient(135deg, #fce4ec 0%, #fff8f0 50%, #fce4ec 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text-dark);
+  position: relative;
+}
+
+/* ---- CANVAS DE FONDO ---- */
+#bgCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================
+   PANTALLA DE INICIO (LOCK SCREEN)
+   ============================================ */
+#lockScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg,
+    #fce4ec 0%,
+    #fff0f5 30%,
+    #fff8f0 60%,
+    #fce4ec 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  overflow: hidden;
+}
+
+#lockScreen.fade-out {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+/* Partículas de fondo en la pantalla de inicio */
+#lockScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(244,143,177,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(212,175,55,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Control de música */
+#musicControl {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  background: rgba(255,255,255,0.8);
+  border: 1.5px solid rgba(212,175,55,0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px var(--shadow-pink);
+  transition: all 0.3s ease;
+  z-index: 10;
+  font-size: 18px;
+}
+
+#musicControl:hover, #musicControl:active {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px var(--shadow-pink);
+  background: rgba(255,255,255,0.95);
+}
+
+/* Título superior */
+.lock-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  color: var(--text-medium);
+  margin-bottom: 40px;
+  text-align: center;
+  letter-spacing: 1px;
+  animation: fadeInDown 1.5s ease forwards;
+  opacity: 0;
+  animation-delay: 0.3s;
+}
+
+/* Contenedor de la huella */
+.fingerprint-container {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: fadeIn 1.5s ease forwards;
+  opacity: 0;
+  animation-delay: 0.8s;
+  touch-action: none;
+}
+
+/* Anillo exterior decorativo */
+.fingerprint-ring-outer {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,175,55,0.3);
+  animation: rotateSlow 20s linear infinite;
+}
+
+.fingerprint-ring-outer::before {
+  content: '✦';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.fingerprint-ring-outer::after {
+  content: '✦';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold);
+  font-size: 14px;
+}
+
+/* Barra de progreso circular SVG */
+.progress-ring-svg {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  transform: rotate(-90deg);
+  z-index: 5;
+}
+
+.progress-ring-circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 565.48;
+  stroke-dashoffset: 565.48;
+  transition: stroke-dashoffset 0.05s linear;
+  filter: drop-shadow(0 0 6px rgba(212,175,55,0.6));
+}
+
+/* Halo de respiración */
+.fingerprint-halo {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(244,143,177,0.25) 0%,
+    rgba(244,143,177,0.1) 50%,
+    transparent 70%);
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* SVG de la huella digital */
+.fingerprint-svg {
+  position: relative;
+  z-index: 3;
+  width: 130px;
+  height: 130px;
+  filter: drop-shadow(0 0 12px rgba(244,143,177,0.6));
+  animation: breathe 3s ease-in-out infinite;
+  transition: filter 0.3s ease;
+}
+
+.fingerprint-svg .fp-path {
+  stroke: var(--pink-medium);
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+/* Efecto de escaneo */
+.scan-line {
+  position: absolute;
+  width: 130px;
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(244,143,177,0.8) 30%,
+    rgba(255,255,255,0.95) 50%,
+    rgba(244,143,177,0.8) 70%,
+    transparent 100%);
+  border-radius: 2px;
+  z-index: 4;
+  opacity: 0;
+  box-shadow: 0 0 10px rgba(244,143,177,0.6);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.fingerprint-container.scanning .scan-line {
+  opacity: 1;
+  animation: scanMove 0.8s ease-in-out infinite;
+}
+
+.fingerprint-container.scanning .fingerprint-svg .fp-path {
+  stroke: var(--pink-deep);
+  filter: brightness(1.3);
+}
+
+.fingerprint-container.scanning .fingerprint-svg {
+  filter: drop-shadow(0 0 20px rgba(233,30,140,0.7));
+}
+
+/* Texto de instrucción */
+.lock-instruction {
+  margin-top: 40px;
+  padding: 0 30px;
+  text-align: center;
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(0.85rem, 3.5vw, 1rem);
+  color: var(--text-medium);
+  line-height: 1.7;
+  max-width: 320px;
+  animation: fadeInUp 1.5s ease forwards;
+  opacity: 0;
+  animation-delay: 1.2s;
+}
+
+.lock-instruction span {
+  display: block;
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+  color: var(--pink-deep);
+  margin-top: 8px;
+}
+
+/* Decoración inferior */
+.lock-decoration {
+  position: absolute;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: fadeIn 2s ease forwards;
+  opacity: 0;
+  animation-delay: 1.5s;
+}
+
+.lock-decoration .line {
+  width: 50px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.lock-decoration .diamond {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+/* ============================================
+   CONTENIDO PRINCIPAL
+   ============================================ */
+#mainContent {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1s ease, transform 1s ease;
+  padding-bottom: 60px;
+}
+
+#mainContent.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================
+   SECCIÓN: CARTA DE AMOR
+   ============================================ */
+.section-love-letter {
+  padding: 60px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.section-title-deco {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 1px;
+}
+
+.section-title-deco::before,
+.section-title-deco::after {
+  content: '';
+  flex: 1;
+  max-width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light));
+}
+
+.section-title-deco::after {
+  background: linear-gradient(90deg, var(--gold-light), transparent);
+}
+
+/* La carta */
+.love-letter-card {
+  background: linear-gradient(145deg, #ffffff, #fff8f5, #fffaf7);
+  border-radius: 20px;
+  padding: 40px 30px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow:
+    0 10px 40px rgba(244,143,177,0.2),
+    0 2px 10px rgba(212,175,55,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+  border: 1px solid rgba(212,175,55,0.2);
+  position: relative;
+  overflow: hidden;
+  animation: letterOpen 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transform-origin: top center;
+}
+
+@keyframes letterOpen {
+  0% { opacity: 0; transform: scaleY(0.3) translateY(-30px); }
+  60% { transform: scaleY(1.02) translateY(3px); }
+  100% { opacity: 1; transform: scaleY(1) translateY(0); }
+}
+
+/* Textura de papel */
+.love-letter-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(244,143,177,0.06) 27px,
+      rgba(244,143,177,0.06) 28px
+    );
+  pointer-events: none;
+}
+
+/* Marca de agua */
+.love-letter-card::after {
+  content: '❤';
+  position: absolute;
+  font-size: 200px;
+  color: rgba(244,143,177,0.04);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* Sello de la carta */
+.letter-seal {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 3px 10px rgba(212,175,55,0.4);
+  z-index: 2;
+}
+
+/* Encabezado de carta */
+.letter-header {
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.letter-date {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-light);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.letter-to {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  color: var(--pink-deep);
+  line-height: 1.2;
+}
+
+.letter-divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+  margin: 12px auto;
+}
+
+/* Cuerpo de la carta */
+.letter-body {
+  position: relative;
+  z-index: 1;
+}
+
+.letter-body p {
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(0.9rem, 3.5vw, 1rem);
+  color: var(--text-dark);
+  line-height: 1.85;
+  margin-bottom: 16px;
+}
+
+.letter-body .highlight {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.1rem, 4.5vw, 1.3rem);
+  color: var(--pink-deep);
+  display: block;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.letter-body .typewriter {
+  border-right: 2px solid var(--pink-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* Firma */
+.letter-signature {
+  text-align: right;
+  margin-top: 28px;
+  position: relative;
+  z-index: 1;
+}
+
+.letter-signature .sig-label {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-light);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.letter-signature .sig-name {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  color: var(--pink-deep);
+}
+
+/* ============================================
+   SECCIÓN: MOMENTOS ESPECIALES (FRASES)
+   ============================================ */
+.section-phrases {
+  padding: 50px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, transparent, rgba(252,228,236,0.4), transparent);
+}
+
+.phrases-display {
+  position: relative;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 400px;
+  width: 100%;
+}
+
+.phrase-item {
+  position: absolute;
+  text-align: center;
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  color: var(--text-dark);
+  line-height: 1.3;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  opacity: 0;
+  transform: translateY(15px) scale(0.96);
+  width: 100%;
+}
+
+.phrase-item.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.phrase-item .phrase-deco {
+  display: block;
+  font-size: clamp(0.8rem, 3vw, 0.95rem);
+  font-family: 'Lato', sans-serif;
+  color: var(--text-light);
+  margin-top: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+/* Contador de frases */
+.phrase-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 80px;
+}
+
+.phrase-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(244,143,177,0.3);
+  transition: all 0.4s ease;
+}
+
+.phrase-dot.active {
+  background: var(--pink-medium);
+  transform: scale(1.3);
+}
+
+/* ============================================
+   SECCIÓN: CERTIFICADO DE AMOR
+   ============================================ */
+.section-certificate {
+  padding: 50px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.certificate-wrapper {
+  max-width: 480px;
+  width: 100%;
+  padding: 6px;
+  background: linear-gradient(135deg,
+    rgba(212,175,55,0.5),
+    rgba(240,208,112,0.3),
+    rgba(212,175,55,0.5));
+  border-radius: 24px;
+  box-shadow:
+    0 15px 50px rgba(212,175,55,0.2),
+    0 5px 20px rgba(244,143,177,0.15);
+}
+
+.certificate-inner {
+  background: linear-gradient(160deg, #fffcf5, #fff8ef, #fffdf8);
+  border-radius: 20px;
+  padding: 40px 28px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(212,175,55,0.15);
+}
+
+/* Esquinas decorativas del certificado */
+.cert-corner {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+}
+
+.cert-corner.tl { top: 12px; left: 12px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); border-radius: 4px 0 0 0; }
+.cert-corner.tr { top: 12px; right: 12px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); border-radius: 0 4px 0 0; }
+.cert-corner.bl { bottom: 12px; left: 12px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); border-radius: 0 0 0 4px; }
+.cert-corner.br { bottom: 12px; right: 12px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); border-radius: 0 0 4px 0; }
+
+/* Patrón de fondo del certificado */
+.certificate-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(212,175,55,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(212,175,55,0.04) 0%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1' fill='rgba(212,175,55,0.08)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Sello del certificado */
+.cert-seal {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  width: 70px;
+  height: 70px;
+  opacity: 0.15;
+}
+
+.cert-header {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 24px;
+}
+
+.cert-stars {
+  font-size: 1rem;
+  letter-spacing: 6px;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.cert-title-main {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 5.5vw, 1.8rem);
+  color: var(--text-dark);
+  font-style: italic;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.cert-subtitle {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cert-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.cert-divider .line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.cert-divider .ornament {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.cert-body {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.cert-declare {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+
+.cert-names {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  color: var(--pink-deep);
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+
+.cert-names .ampersand {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: var(--gold);
+  font-size: 1.2em;
+}
+
+.cert-text {
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(0.82rem, 3.2vw, 0.92rem);
+  color: var(--text-medium);
+  line-height: 1.8;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.cert-date-section {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(212,175,55,0.2);
+}
+
+.cert-date-item {
+  text-align: center;
+  flex: 1;
+}
+
+.cert-date-label {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-light);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.cert-date-value {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+  color: var(--text-dark);
+}
+
+/* ============================================
+   SECCIÓN: HUELLAS DE LOS DOS
+   ============================================ */
+.section-fingerprints {
+  padding: 50px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fingerprints-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.fp-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fp-image-wrapper {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(212,175,55,0.3);
+  box-shadow:
+    0 8px 25px rgba(244,143,177,0.25),
+    0 0 0 4px rgba(255,255,255,0.8),
+    0 0 0 5px rgba(244,143,177,0.1);
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.fp-image-wrapper:hover,
+.fp-image-wrapper:active {
+  transform: scale(1.08);
+  box-shadow:
+    0 12px 35px rgba(244,143,177,0.4),
+    0 0 0 4px rgba(255,255,255,0.9),
+    0 0 0 6px rgba(244,143,177,0.2),
+    0 0 25px rgba(244,143,177,0.3);
+}
+
+.fp-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Respaldo si no hay imagen */
+.fp-image-wrapper .fp-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--pink-light), var(--cream));
+  font-size: 50px;
+  filter: drop-shadow(0 2px 8px rgba(244,143,177,0.4));
+}
+
+.fp-label {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+  color: var(--text-medium);
+}
+
+.fp-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+}
+
+.fp-connector .heart-icon {
+  font-size: 28px;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+
+.fp-connector .connect-line {
+  width: 1px;
+  height: 20px;
+  background: linear-gradient(180deg, transparent, var(--gold-light), transparent);
+}
+
+.fingerprints-message {
+  text-align: center;
+  max-width: 360px;
+}
+
+.fingerprints-message .fp-msg-main {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  color: var(--text-dark);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.fingerprints-message .fp-msg-sub {
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(0.8rem, 3.2vw, 0.9rem);
+  color: var(--text-light);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ============================================
+   SECCIÓN: DESCARGA DEL CERTIFICADO
+   ============================================ */
+.section-download {
+  padding: 50px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.download-card {
+  background: linear-gradient(145deg, #ffffff, #fff8f5);
+  border-radius: 20px;
+  padding: 40px 30px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid rgba(212,175,55,0.2);
+  box-shadow: 0 10px 35px rgba(244,143,177,0.15);
+}
+
+.download-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+  animation: floatIcon 3s ease-in-out infinite;
+}
+
+.download-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  color: var(--text-dark);
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+.download-desc {
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(0.82rem, 3.2vw, 0.9rem);
+  color: var(--text-medium);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+  background-size: 200% 100%;
+  color: var(--text-dark);
+  border: none;
+  border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow:
+    0 6px 20px rgba(212,175,55,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  transition: all 0.3s ease;
+  animation: shimmerBtn 3s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-download::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+}
+
+.btn-download:hover::before,
+.btn-download:active::before {
+  transform: translateX(100%);
+}
+
+.btn-download:hover,
+.btn-download:active {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow:
+    0 10px 30px rgba(212,175,55,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+/* ============================================
+   SECCIÓN: FINAL
+   ============================================ */
+.section-final {
+  padding: 60px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.final-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 5.5vw, 1.9rem);
+  color: var(--text-dark);
+  line-height: 1.5;
+  max-width: 400px;
+  font-style: italic;
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.final-quote::before,
+.final-quote::after {
+  content: '"';
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem;
+  color: rgba(244,143,177,0.2);
+  position: absolute;
+  line-height: 1;
+}
+
+.final-quote::before {
+  top: -20px;
+  left: -10px;
+}
+
+.final-quote::after {
+  bottom: -40px;
+  right: -10px;
+  content: '"';
+}
+
+.final-love {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2rem, 8vw, 3rem);
+  background: linear-gradient(135deg, var(--pink-deep), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-top: 20px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ============================================
+   EXPLOSIÓN DE CORAZONES (TOUCH)
+   ============================================ */
+.heart-burst {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 20px;
+  animation: burstHeart 1s ease-out forwards;
+  transform-origin: center;
+}
+
+/* ============================================
+   CORAZONES FLOTANTES GLOBALES
+   ============================================ */
+.floating-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2;
+  animation: floatUp var(--duration, 8s) ease-out var(--delay, 0s) infinite;
+  opacity: 0;
+  font-size: var(--size, 20px);
+  left: var(--x, 50%);
+  bottom: -50px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ============================================
+   ANIMACIONES
+   ============================================ */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes scanMove {
+  0% { top: 20%; }
+  50% { top: 80%; }
+  100% { top: 20%; }
+}
+
+@keyframes rotateSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) rotate(0deg) scale(0.5);
+  }
+  10% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% {
+    opacity: 0;
+    transform: translateY(-110vh) translateX(var(--drift, 30px)) rotate(var(--rotation, 180deg)) scale(1.2);
+  }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.2); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.15); }
+  56% { transform: scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes burstHeart {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1.2) rotate(var(--rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, -50%), var(--ty, -200%)) scale(0.5) rotate(var(--rot2, 30deg));
+  }
+}
+
+@keyframes shimmerBtn {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+
+@keyframes finalHearts {
+  0% { opacity: 0; transform: scale(0) translateY(20px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5) translateY(-80px); }
+}
+
+/* ============================================
+   SEPARADORES DE SECCIÓN
+   ============================================ */
+.section-separator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 40px;
+  color: var(--pink-medium);
+  font-size: 1.2rem;
+}
+
+.section-separator .sep-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244,143,177,0.3), transparent);
+  max-width: 80px;
+}
+
+/* ============================================
+   SCROLL REVEAL
+   ============================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ============================================
+   ESTRELLAS BRILLANTES
+   ============================================ */
+.sparkle-star {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  animation: sparkle 0.8s ease-out forwards;
+  font-size: 14px;
+  color: var(--gold);
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+@media (max-width: 380px) {
+  .fingerprint-container {
+    width: 190px;
+    height: 190px;
+  }
+  .fingerprint-svg { width: 110px; height: 110px; }
+  .fingerprint-ring-outer { width: 180px; height: 180px; }
+  .progress-ring-svg { width: 170px; height: 170px; }
+  .progress-ring-circle { stroke-dasharray: 487; stroke-dashoffset: 487; }
+
+  .love-letter-card { padding: 30px 20px; }
+  .certificate-inner { padding: 30px 20px; }
+}
+
+@media (min-width: 768px) {
+  .fingerprint-container {
+    width: 260px;
+    height: 260px;
+  }
+  .fingerprint-svg { width: 155px; height: 155px; }
+  .fingerprint-ring-outer { width: 250px; height: 250px; }
+  .progress-ring-svg { width: 240px; height: 240px; }
+  .progress-ring-circle {
+    stroke-dasharray: 690;
+    stroke-dashoffset: 690;
+  }
+}
+
+/* ============================================
+   SHIMMER / BRILLO GENERAL
+   ============================================ */
+.glow-text {
+  text-shadow:
+    0 0 20px rgba(244,143,177,0.4),
+    0 0 40px rgba(244,143,177,0.2);
+}
+
+.gold-glow {
+  text-shadow:
+    0 0 15px rgba(212,175,55,0.5),
+    0 0 30px rgba(212,175,55,0.2);
+}
+
+/* ============================================
+   EFECTO DE ONDA AL COMPLETAR HUELLA
+   ============================================ */
+@keyframes unlockWave {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+.unlock-wave {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 2px solid rgba(244,143,177,0.6);
+  animation: unlockWave 1s ease-out forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ============================================
+   GRADIENTE SUPERIOR DE PANTALLA
+   ============================================ */
+.lock-gradient-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30%;
+  background: linear-gradient(180deg,
+    rgba(252,228,236,0.6) 0%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+.lock-gradient-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30%;
+  background: linear-gradient(0deg,
+    rgba(252,228,236,0.6) 0%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* ============================================
+   ESTADO ACTIVO DE LA HUELLA (presionando)
+   ============================================ */
+.fingerprint-container:active .fingerprint-svg,
+.fingerprint-container.scanning .fingerprint-svg {
+  filter: drop-shadow(0 0 25px rgba(233,30,140,0.8))
+          drop-shadow(0 0 10px rgba(244,143,177,0.9));
+}
+
+/* ============================================
+   BADGE DE PROGRESO (texto durante escaneo)
+   ============================================ */
+.scan-badge {
+  position: absolute;
+  bottom: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(244,143,177,0.3);
+  border-radius: 20px;
+  padding: 5px 16px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.72rem;
+  color: var(--pink-deep);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  opacity: 0;
+  backdrop-filter: blur(8px);
+  transition: opacity 0.3s ease;
+  box-shadow: 0 4px 12px rgba(244,143,177,0.15);
+}
+
+.fingerprint-container.scanning .scan-badge {
+  opacity: 1;
+  animation: pulse 0.8s ease-in-out infinite;
+}
+
+/* ============================================
+   PORCENTAJE DE ESCANEO
+   ============================================ */
+.scan-percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--pink-deep);
+  opacity: 0;
+  z-index: 10;
+  transition: opacity 0.3s ease;
+  text-shadow: 0 0 10px rgba(233,30,140,0.4);
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.fingerprint-container.scanning .scan-percent {
+  opacity: 1;
+}
+
+/* ============================================
+   OVERLAY SUAVE ENTRE SECCIONES
+   ============================================ */
+.section-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(255,255,255,0.2) 0%,
+    transparent 70%);
+}
+
+/* ============================================
+   EFECTO BOKEH / LUCES SUAVES
+   ============================================ */
+.bokeh-light {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+  animation: bokehFloat 12s ease-in-out infinite;
+}
+
+.bokeh-1 {
+  width: 300px;
+  height: 300px;
+  background: rgba(244,143,177,0.08);
+  top: 10%;
+  left: -10%;
+  animation-delay: 0s;
+}
+
+.bokeh-2 {
+  width: 250px;
+  height: 250px;
+  background: rgba(212,175,55,0.05);
+  top: 60%;
+  right: -8%;
+  animation-delay: 4s;
+}
+
+.bokeh-3 {
+  width: 200px;
+  height: 200px;
+  background: rgba(248,187,208,0.07);
+  bottom: 20%;
+  left: 20%;
+  animation-delay: 8s;
+}
+
+@keyframes bokehFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  33% { transform: translateY(-30px) scale(1.1); }
+  66% { transform: translateY(20px) scale(0.95); }
+}
+
+
+
+/* ============================================
+     DETALLES FINALES: SENSACIÓN DE APP NATIVA
+     ============================================ */
+  body {
+    /* Evita que el texto se resalte en azul al mantener presionado */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    
+    /* Evita el destello gris en botones en celulares Android/iOS */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Permitimos que solo el texto de la carta se pueda seleccionar por si quiere copiarlo */
+  .letter-content {
+    -webkit-user-select: text;
+    user-select: text;
+  }
